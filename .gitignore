@@ -1,0 +1,10 @@
+output/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# real client exports stay local
+data/google-ads-export.csv
+data/*.xlsx

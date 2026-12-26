@@ -21,7 +21,7 @@ A campaign I ran for **Elokencia**, an AI meeting platform, and a small Python t
 
 At $0.19 a click, traffic was cheap enough to experiment with. But a click is not a customer: cost per trial is the number that decides whether to spend more. Trial figures belong to the company, so they are not published here.
 
-More on the method: [campaign setup](docs/campaign-setup.md). The full story: [my portfolio](https://habiba-mezguich-portfolio.pages.dev/#google-ads).
+More on the method: [campaign setup](docs/campaign-setup.md). The full story: [my portfolio](https://habiba-mezguich.pages.dev/#google-ads).
 
 ## The tool
 

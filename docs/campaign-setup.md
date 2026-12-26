@@ -16,7 +16,7 @@ side by side rather than blended into a single figure.
 | Primary event | Trial start |
 
 Campaign names and keyword lists are deliberately not published here: they encode targeting
-choices that are commercially sensitive to the client. What is reproducible is the method
+choices that are commercially sensitive to the company. What is reproducible is the method
 below.
 
 ## Method
@@ -53,6 +53,6 @@ The first three are traffic metrics. Only the last one decides whether to scale.
 ## Limitations, stated plainly
 
 - Conversion counts are not published in this repo, so cost per trial cannot be computed here.
-- The reporting window is 19 days. That is long enough to see a trend, not long enough to
+- The reporting window is 18 days. That is long enough to see a trend, not long enough to
   call a channel proven.
 - Attribution is last-click at campaign level; cross-channel effects are outside this analysis.

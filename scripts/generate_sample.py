@@ -14,7 +14,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 SEED = 20260520
-DAYS = 19
+DAYS = 18  # 20 May to 6 June, both included
 START = date(2026, 5, 20)
 
 CAMPAIGNS = [
@@ -45,7 +45,8 @@ def main() -> None:
                 }
             )
 
-    target = Path(__file__).with_name("sample_google_ads_export_SYNTHETIC.csv")
+    target = Path(__file__).resolve().parents[1] / "data" / "sample_google_ads_export_SYNTHETIC.csv"
+    target.parent.mkdir(exist_ok=True)
     with target.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
         writer.writeheader()

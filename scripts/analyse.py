@@ -5,25 +5,52 @@ Usage:
     python scripts/analyse.py data/google-ads-export.csv
     python scripts/analyse.py export.csv --out output/
 
-Expected columns (case and spacing are normalised):
-    Date, Campaign, Impressions, Clicks, Cost
+Expected columns: Date, Campaign, Impressions, Clicks, Cost.
+Google Ads' own names ("Day", "Impr.", "Cost (USD)") work too, and so do the title
+lines and "Total" rows that Google Ads adds to a downloaded report.
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
 import pandas as pd
 
 REQUIRED = ("date", "campaign", "impressions", "clicks", "cost")
+ALIASES = {"day": "date", "impr": "impressions"}
+
+
+def column_name(raw: str) -> str:
+    """'Cost (USD)' -> 'cost', 'Impr.' -> 'impressions', 'Day' -> 'date'."""
+    name = re.sub(r"\(.*?\)", "", str(raw)).strip().strip(".").lower()
+    name = re.sub(r"\s+", "_", name)
+    return ALIASES.get(name, name)
+
+
+def header_line(path: Path) -> int:
+    """Google Ads puts a title and a date range above the table. Find the real header."""
+    with path.open(encoding="utf-8-sig") as handle:
+        for number, line in enumerate(handle):
+            cells = {column_name(cell.strip().strip('"')) for cell in line.split(",")}
+            if {"campaign", "clicks"} <= cells:
+                return number
+    return 0
+
+
+def parse_dates(raw: pd.Series) -> pd.Series:
+    """ISO dates first (2026-06-01), then day-first ones (01/06/2026)."""
+    text = raw.astype(str).str.strip()
+    iso = pd.to_datetime(text, format="%Y-%m-%d", errors="coerce")
+    return iso.fillna(pd.to_datetime(text, format="%d/%m/%Y", errors="coerce"))
 
 
 def load(path: Path) -> pd.DataFrame:
     """Read an export and normalise it into a predictable shape."""
-    df = pd.read_csv(path)
-    df.columns = [str(c).strip().lower().replace(" ", "_") for c in df.columns]
+    df = pd.read_csv(path, skiprows=header_line(path), encoding="utf-8-sig")
+    df.columns = [column_name(c) for c in df.columns]
 
     missing = [c for c in REQUIRED if c not in df.columns]
     if missing:
@@ -32,7 +59,7 @@ def load(path: Path) -> pd.DataFrame:
             f"Found: {', '.join(df.columns)}"
         )
 
-    df["date"] = pd.to_datetime(df["date"], errors="coerce", dayfirst=True)
+    df["date"] = parse_dates(df["date"])
     if df["date"].isna().all():
         raise SystemExit("No parseable dates found in the 'Date' column.")
 

@@ -1,109 +1,58 @@
-# Elokencia — Google Ads campaign analysis
+# Google Ads analysis: the Elokencia campaign
 
-Paid acquisition work for **Elokencia**, an AI meeting platform. The campaign had one job:
-get founders and managers to try the product.
+[![tests](https://github.com/Habibamezguich/elokencia-google-ads/actions/workflows/tests.yml/badge.svg)](https://github.com/Habibamezguich/elokencia-google-ads/actions/workflows/tests.yml)
 
-This repo pairs the published case study with a small, reusable toolkit for analysing a
-Google Ads export — so the numbers can be re-derived from raw data rather than just quoted.
+A campaign I ran for **Elokencia**, an AI meeting platform, and a small Python tool that reads a Google Ads export.
 
-## At a glance
+| Impressions | Clicks | Click-through rate | Cost per click | Campaigns |
+|:---:|:---:|:---:|:---:|:---:|
+| **79,700** | **3,090** | **3.87%** | **$0.19** | **3** |
 
-| | |
-|---|---|
-| **Goal** | Trial starts |
-| **Audience** | Founders and managers |
-| **Channel** | Google Ads — 3 campaigns, one account |
-| **Destination** | `elokencia.com` landing page |
-| **Reporting period** | 20 May – 6 June 2026 |
-| **Spend** | ~$590 |
+*20 May to 6 June 2026. Source: Google Ads account.*
 
-## Results
+![Daily impressions, clicks and click-through rate during the campaign](assets/elokencia-google-ads-daily-trend.webp)
 
-| Metric | Value |
-|---|---|
-| Impressions | 79,700 |
-| Clicks | 3,090 |
-| Click-through rate | 3.87% |
-| Average cost per click | $0.19 |
-| Cost per 1,000 clicks | ~$190 |
+## The campaign
 
-Two ways to read the same numbers:
+- **Goal:** get founders and managers to start a free trial.
+- **Structure:** three campaigns in one account, compared side by side.
+- **Landing page:** I created it alone with React and Node.js: one promise, an explainer video, an interactive demo and a trial button. [See it](https://elokencia.com).
+- **Reading:** day by day, because a total hides the swings you can see in the chart.
 
-- **1 in 26** people who saw an ad clicked through it.
-- **$190** bought 1,000 visits to the landing page, at $0.19 per visit.
+At $0.19 a click, traffic was cheap enough to experiment with. But a click is not a customer: cost per trial is the number that decides whether to spend more. Trial figures belong to the company, so they are not published here.
 
-![Daily impressions, clicks and CTR](assets/elokencia-google-ads-daily-trend.webp)
+More on the method: [campaign setup](docs/campaign-setup.md). The full story: [my portfolio](https://habiba-mezguich-portfolio.pages.dev/#google-ads).
 
-*Daily impressions, clicks and click-through rate across the reporting period.
-Source: Google Ads account.*
-
-## What I did
-
-1. **Defined the success event first.** The campaign was judged on trial starts, not on
-   impressions or clicks, so the creative and landing page were built to drive one action.
-2. **Structured the account into three campaigns**, tracked side by side in a single
-   account, so performance could be compared at campaign level rather than as one blended
-   figure.
-3. **Built the destination with the development team** — a clear promise, an explainer
-   video, an interactive demo and a trial invitation. The ad's job ends at the click; this
-   page carries the conversion.
-4. **Reviewed the daily trend across the full period** rather than reading a single
-   end-of-month total, because averages hide the day-to-day volatility visible in the chart.
-
-## Reading the numbers properly
-
-A 3.87% CTR is a healthy click signal, but clicks are an intermediate metric. The honest
-framing is:
-
-- The top of the funnel worked: at $0.19 a click, traffic was cheap enough to experiment with.
-- The bottom of the funnel is where the money is made or lost. Cost per trial start, not
-  cost per click, is the number that decides whether the channel scales.
-
-That distinction is why this repo separates **traffic metrics** (impressions, clicks, CTR,
-CPC) from **outcome metrics** (trial starts, cost per trial).
-
-## Repository contents
-
-```
-.
-├── assets/     published daily-trend chart
-├── data/       sample export + generator (see Data notes)
-├── docs/       campaign setup and methodology
-└── scripts/    analysis toolkit
-```
-
-## Running the analysis
+## The tool
 
 ```bash
 pip install -r requirements.txt
 
-# with your own export
-python scripts/analyse.py data/google-ads-export.csv
-
-# or with the included synthetic sample
-python scripts/generate_sample.py
+# try it with the sample
 python scripts/analyse.py data/sample_google_ads_export_SYNTHETIC.csv
+
+# or with your own export
+python scripts/analyse.py my-export.csv
 ```
 
-Expected columns in the export: `Date`, `Campaign`, `Impressions`, `Clicks`, `Cost`.
-Column names are normalised, so `Cost (USD)` or `cost` both work.
+It prints the totals, compares the campaigns, lists every day and saves a chart in `output/`:
 
-The script prints an account summary, a campaign comparison and a daily table, and writes
-a chart to `output/`.
+```text
+                                 Impressions    Clicks       CTR      CPC       Cost
+------------------------------------------------------------------------------------
+ALL CAMPAIGNS                         77,910     3,191     4.10%     0.20     650.13
+------------------------------------------------------------------------------------
+Search - Category                     46,031     1,858     4.04%     0.20     368.67
+Search - Brand                        13,310       827     6.21%     0.22     179.28
+Search - Competitor                   18,569       506     2.72%     0.20     102.18
+```
 
-## Data notes
+> These lines come from the **sample file, which is invented** so that anyone can run the tool. They are not Elokencia's results.
 
-- The headline figures above are account-level totals from the live Google Ads account for
-  the reporting period, as published in the case study.
-- **Trial and conversion counts are not included in this repo.** They are the most
-  commercially sensitive numbers, and publishing them without the client's agreement would
-  not be appropriate.
-- `data/sample_google_ads_export_SYNTHETIC.csv` is **generated**, not real. It exists so the
-  script can be run and tested without the client's data. Its totals do not describe this
-  account.
-- The chart's x-axis runs to 7 June while the source caption states 20 May – 6 June 2026.
-  The caption is treated as the reporting period.
+Your file needs a date, campaign, impressions, clicks and cost column. A CSV downloaded from Google Ads works as it is: names like `Day`, `Impr.` and `Cost (USD)`, title lines and total rows are handled. Dates can be `2026-06-01` or `01/06/2026` (day first).
+
+To run the tests: `pip install -r requirements-dev.txt`, then `python -m pytest`.
 
 ## Licence
 
-Code is MIT. The case study text and the chart remain © Habiba Mezguich.
+The code is under the [MIT licence](LICENSE). The case study text and the campaign chart in `assets/` remain © Habiba Mezguich.
